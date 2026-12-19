@@ -14,7 +14,7 @@ import {
 
 export function initAutomaton (
     name : string = "Default",
-    alphanet?: Set<Symbol>,
+    alphabet?: Set<Symbol>,
     states : Map<StateId, State> = new Map<StateId, State>(),
     statePositions : Map<StateId, Position> = new Map<StateId, Position>(),
     initialStates : Set<StateId> = new Set<StateId>(),
@@ -30,7 +30,7 @@ export function initAutomaton (
 
     return {
         name: name,
-        alphabet: alphanet,
+        alphabet: alphabet,
         states: states,
         statePositions: statePositions,
         nextId: nextId,
@@ -76,7 +76,7 @@ export function addState(
     automaton : Automaton = initAutomaton(),
     position?: Position,
     label?: string,
-) {
+): Automaton {
     const currId = automaton.nextId;
 
     const newStates = new Map(automaton.states);
@@ -94,7 +94,7 @@ export function addState(
         currId, 
         {
             label: label,
-            transitions: new Map<Symbol, Set<StateId>>() // maybe add new Set?
+            transitions: new Map<Symbol, Set<StateId>>()
         }
     )
 
@@ -111,7 +111,7 @@ export function addState(
 
 export function rmState (
     automaton : Automaton,
-    rmId : number
+    rmId : StateId
 ): Automaton {
 
     if (!automaton.states.has(rmId)) {
@@ -171,7 +171,7 @@ export function mvState(
     automaton : Automaton, 
     mvId : StateId,
     position : Position
-) {
+): Automaton {
     const newStatePositions = new Map(automaton.statePositions);
     newStatePositions.set(mvId, position)
 
@@ -188,19 +188,18 @@ export function addTransition(
     sourceId : StateId,
     symbol : Symbol,
     targetId : StateId
-): Automaton {
-    if (automaton.alphabet && !automaton.alphabet.has(symbol)) {
-        return automaton;
-    }
+): Automaton | undefined {
+    if (automaton.alphabet && !automaton.alphabet.has(symbol)) return undefined;
 
-    if (!automaton.states.has(sourceId) || !automaton.states.has(targetId)) {
-        return automaton;
-    }
+    if (!automaton.states.has(sourceId) || !automaton.states.has(targetId)) return undefined;
 
     const newStates = new Map(automaton.states);
 
+    const existingState = newStates.get(sourceId);
+    if (!existingState) return undefined;
+
     const newState = {
-        ...newStates.get(sourceId)!
+        ...existingState
     };
 
     const newTransitions = new Map(newState.transitions);
@@ -234,25 +233,21 @@ export function rmTransition(
     sourceId : StateId,
     symbol : Symbol,
     targetId : StateId,
-): Automaton {
-    if (automaton.alphabet && !automaton.alphabet.has(symbol)){
-        return automaton;
-    }
-
-    if (!automaton.states.has(sourceId) || !automaton.states.has(targetId)) {
-        return automaton;
-    }
+): Automaton | undefined {
+    if (!automaton.states.has(sourceId) || !automaton.states.has(targetId)) return undefined;
 
     const newStates = new Map(automaton.states);
+
+    const existingState = newStates.get(sourceId);
+    if (!existingState) return undefined;
+
     const newState = {
-        ...newStates.get(sourceId)!
+        ...existingState
     }
 
     const newTransitions = new Map(newState.transitions);
 
-    if (!newTransitions.has(symbol)) {
-        return automaton;
-    }
+    if (!newTransitions.has(symbol)) return undefined;
 
     const newTargets = new Set(newTransitions.get(symbol));
 
@@ -287,16 +282,16 @@ export function upTransitionSymbols(
 
     if (!state) return automaton;
 
-    if (symbols.size === 0) {
-        symbols.add("");
-    }
     const remainingSymbols = new Set(symbols);
+    if (remainingSymbols.size === 0) {
+        remainingSymbols.add("");
+    }
 
     const newTransitions = new Map(state.transitions)
 
     for (const [symbol, targets] of newTransitions) {
         const newTargets = new Set(targets)
-        if (symbols.has(symbol)) {
+        if (remainingSymbols.has(symbol)) {
             newTargets.add(targetId);
             newTransitions.set(symbol, newTargets);
             remainingSymbols.delete(symbol)
@@ -396,7 +391,7 @@ export function nextPosition(automaton : Automaton, sourceId : StateId, directio
     return addPositions(sourcePosition, DIRECTION_OFFSETS[direction]);
 }
 
-export function getLastState(automaton : Automaton) {
+export function getLastState(automaton : Automaton): StateId {
     return automaton.nextId - 1;
 }
 
