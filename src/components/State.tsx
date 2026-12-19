@@ -74,16 +74,16 @@ export default function State({
     setHovered(false);
   }
 
-  const transitionAnchorRef = useRef(-1);
-  function handleTransitionStart(anchorId: number) {
+  const transitionAnchorRef = useRef("");
+  function handleTransitionStart(anchorId: string) {
     transitionAnchorRef.current = anchorId;
     onTransitionStart(id);
   }
 
-  function handleTransitionEnd(anchorId: number) {
+  function handleTransitionEnd(anchorId: string) {
     if (transitionAnchorRef.current === anchorId) {
       console.log("quick")
-      onQuickAdd(id);
+      onQuickAdd(id, anchorId);
     }
     else {
       console.log("trans")
@@ -133,29 +133,29 @@ export default function State({
             r="4"
             cx={position.x}
             cy={position.y - outerSize}
-            onPointerDown={() => handleTransitionStart(0)}
-            onPointerUp={() => handleTransitionEnd(0)}
+            onPointerDown={() => handleTransitionStart("n")}
+            onPointerUp={() => handleTransitionEnd("n")}
           />
           <circle
             r="4"
             cx={position.x + outerSize}
             cy={position.y}
-            onPointerDown={() => handleTransitionStart(1)}
-            onPointerUp={() => handleTransitionEnd(1)}
+            onPointerDown={() => handleTransitionStart("e")}
+            onPointerUp={() => handleTransitionEnd("e")}
           />
           <circle
             r="4"
             cx={position.x}
             cy={position.y + outerSize}
-            onPointerDown={() => handleTransitionStart(2)}
-            onPointerUp={() => handleTransitionEnd(2)}
+            onPointerDown={() => handleTransitionStart("s")}
+            onPointerUp={() => handleTransitionEnd("s")}
           />
           <circle
             r="4"
             cx={position.x - outerSize}
             cy={position.y}
-            onPointerDown={() => handleTransitionStart(3)}
-            onPointerUp={() => handleTransitionEnd(3)}
+            onPointerDown={() => handleTransitionStart("w")}
+            onPointerUp={() => handleTransitionEnd("w")}
           />
         </>
       )}

@@ -1,10 +1,12 @@
-import type {
-    Automaton,
-    State,
-    StateId, 
-    Symbol,
-    Transition,
-    Position
+import {
+    type Automaton,
+    type State,
+    type StateId, 
+    type Symbol,
+    type Transition,
+    type Position,
+    type Direction,
+    DIRECTION_OFFSETS
 } from "../types.ts";
 
 
@@ -375,8 +377,23 @@ export function getCombinedTransitions(automaton : Automaton): Transition[] {
     return Array.from(combined.values());
 }
 
-export function getPosition(automaton : Automaton, stateId : StateId): Position {
-    return automaton.statePositions.get(stateId)!
+export function getPosition(automaton : Automaton, stateId : StateId): Position | undefined {
+    const position = automaton.statePositions.get(stateId);
+    return position ? {x: position.x, y: position.y} : undefined;
+}
+
+export function addPositions(pos1 : Position, pos2 : Position): Position {
+    return {
+        x: pos1.x + pos2.x,
+        y: pos1.y + pos2.y
+    }
+}
+
+export function nextPosition(automaton : Automaton, sourceId : StateId, direction : Direction): Position | undefined {
+    const sourcePosition = getPosition(automaton, sourceId);
+    if (!sourcePosition) return undefined;
+
+    return addPositions(sourcePosition, DIRECTION_OFFSETS[direction]);
 }
 
 export function getLastState(automaton : Automaton) {

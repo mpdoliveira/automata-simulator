@@ -44,3 +44,16 @@ export type RunResult = {
     steps?: Step[];
     error?: string;
 }
+
+export type Direction = "n" | "ne" | "e" | "se" | "s" | "sw" | "w" | "nw"
+
+export const DIRECTION_OFFSETS: Record<Direction, Position> = {
+    n: {x: 0, y: -150},
+    ne: {x: 150, y:-150},
+    e: {x: 150, y: 0},
+    se: {x: 150, y: 150},
+    s: {x: 0, y: 150},
+    sw: {x: -150, y: 150},
+    w: {x: -150, y: 0},
+    nw: {x: -150, y: -150},
+}

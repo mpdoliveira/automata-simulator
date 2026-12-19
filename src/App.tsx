@@ -86,9 +86,9 @@ export default function App() {
     setAutomaton(addTransition(automaton, sourceId, "", targetId));
   }
 
-  function handleQuickAdd(sourceId: StateId) {
+  function handleQuickAdd(sourceId: StateId, newPosition: Position) {
     {
-      setAutomaton(addState(automaton));
+      setAutomaton(addState(automaton, newPosition));
       setAutomaton((previous) =>
         addTransition(previous, sourceId, "", getLastState(previous)),
       );
