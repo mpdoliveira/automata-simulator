@@ -3,17 +3,18 @@ import type { Position } from "../types";
 type Props = {
   sourcePosition?: Position;
   symbol?: string;
-  targetPosition : Position;
-  onUpdateSymbols? : Function;
+  targetPosition: Position;
+  onUpdateSymbols?: Function;
+  onDoubleClick?: Function;
 };
 
 export default function Transition({
   sourcePosition,
   symbol,
   targetPosition,
-  onUpdateSymbols
+  onUpdateSymbols,
+  onDoubleClick,
 }: Props) {
-
   // Initial state arrow
   if (!sourcePosition) {
     return (
@@ -30,38 +31,37 @@ export default function Transition({
           <path d="M 0 0 L 10 5 L 0 10 z" />
         </marker>
         <path
-          d={`M${targetPosition.x -80},${targetPosition.y} L${targetPosition.x - 30},${targetPosition.y}`}
+          d={`M${targetPosition.x - 80},${targetPosition.y} L${targetPosition.x - 30},${targetPosition.y}`}
           stroke="black"
           strokeWidth="2"
           markerEnd="url(#arrow)"
         />
       </>
-    )
+    );
   }
 
-  if (symbol=="") {
-    symbol="ε";
+  if (symbol == "") {
+    symbol = "ε";
   }
 
-  if (!onUpdateSymbols) return;
+  if (!onUpdateSymbols || !onDoubleClick) return;
 
   // Loop arrow
   if (
     sourcePosition.x === targetPosition.x &&
     sourcePosition.y === targetPosition.y
   ) {
-
     const offset = 30 / Math.sqrt(2);
-    
+
     const loopSourcePosition = {
       x: sourcePosition.x - offset,
-      y: sourcePosition.y - offset
-    }
+      y: sourcePosition.y - offset,
+    };
 
     const loopTargetPosition = {
       x: targetPosition.x + offset,
-      y: targetPosition.y - offset
-    }
+      y: targetPosition.y - offset,
+    };
 
     return (
       <>
@@ -93,16 +93,17 @@ export default function Transition({
           width={80}
           height={30}
         >
-          <input
-            type="text"
-            defaultValue={symbol}
-            placeholder="ε"
-            onChange={(e) => onUpdateSymbols(e.target.value)}
-            
-          />
+          <text
+            onDoubleClick={(e) => {
+              e.stopPropagation();
+              onDoubleClick();
+            }}
+          >
+            {symbol}
+          </text>
         </foreignObject>
       </>
-    )
+    );
   }
 
   // Traditional State -> State arrow
@@ -157,12 +158,14 @@ export default function Transition({
         width={80}
         height={30}
       >
-        <input
-          type="text"
-          defaultValue={symbol}
-          placeholder="ε"
-          onChange={(e) => onUpdateSymbols(e.target.value)}
-        />
+        <text
+          onDoubleClick={(e) => {
+            e.stopPropagation();
+            onDoubleClick();
+          }}
+        >
+          {symbol}
+        </text>
       </foreignObject>
     </>
   );

@@ -1,14 +1,19 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 
 import type { Automaton, StateId, Position, Direction } from "../types.tsx";
 
+// Components
 import State from "./State.tsx";
 import Transition from "./Transition.tsx";
+import InputPopup from "./inputPopup.tsx";
+
+// Helpers
 import {
   getPosition,
   getCombinedTransitions,
   getStates,
   directedPosition,
+  stringToSymbols,
 } from "../engine/operations.ts";
 
 type Props = {
@@ -34,6 +39,7 @@ export default function Canvas({
   onMakeFinal,
   onUpdateSymbols,
 }: Props) {
+  
   function handleKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
     if (e.key === "Delete") {
       onDelete();
@@ -41,6 +47,7 @@ export default function Canvas({
   }
 
   const sourceIdRef = useRef<StateId | null>(null);
+  const targetIdRef = useRef<StateId | null>(null);
 
   function handleTransitionStart(sourceId: StateId) {
     sourceIdRef.current = sourceId;
@@ -50,20 +57,28 @@ export default function Canvas({
     onAddTransition(sourceIdRef.current, targetId);
   }
 
-  const targetPosition = useRef<Position | null>(null);
   function handleQuickAdd(sourceId: StateId, direction: Direction) {
     const pos = directedPosition(automaton, sourceId, direction);
     if (!pos) return;
-    targetPosition.current = pos;
 
-    console.log(targetPosition.current);
+    onQuickAdd(sourceId, pos);
+  }
 
-    onQuickAdd(sourceId, targetPosition.current);
-    targetPosition.current = null;
+  const [isEditing, setIsEditing] = useState(false);
+  function handleEditingStart(sourceId: StateId, targetId?: StateId) {
+    setIsEditing(true);
+    sourceIdRef.current = sourceId;
+    targetId ? targetIdRef.current = targetId : null;
+  }
+
+  function handleEditingEnd(symbols: string) {
+    setIsEditing(false);
+    onUpdateSymbols(sourceIdRef.current, targetIdRef.current, stringToSymbols(symbols));
   }
 
   return (
     <div tabIndex={0} onKeyDown={handleKeyDown}>
+      {isEditing && <InputPopup onSubmit={handleEditingEnd} />}
       <svg width="100%" height="100%">
         {getCombinedTransitions(automaton).map((transition) => {
           const sourcePosition = getPosition(automaton, transition.source);
@@ -76,8 +91,11 @@ export default function Canvas({
               sourcePosition={sourcePosition}
               symbol={transition.symbol}
               targetPosition={targetPosition}
-              onUpdateSymbols={(symbols: string) =>
-                onUpdateSymbols(transition.source, transition.target, symbols)
+              onUpdateSymbols={() =>
+                onUpdateSymbols(transition.source, transition.target)
+              }
+              onDoubleClick={() =>
+                handleEditingStart(transition.source, transition.target)
               }
             />
           );

@@ -118,19 +118,14 @@ export default function App() {
   function handleUpdateSymbols(
     sourceId: StateId,
     targetId: StateId,
-    symbols: Symbol,
+    symbols: Set<Symbol>,
   ) {
     setAutomaton((previous) =>
       upTransitionSymbols(
         previous,
         sourceId,
         targetId,
-        new Set(
-          symbols
-            .split(",")
-            .map((symbol) => symbol.trim())
-            .filter(Boolean),
-        ),
+        symbols,
       ),
     );
   }

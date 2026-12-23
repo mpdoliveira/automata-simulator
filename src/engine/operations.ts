@@ -276,6 +276,15 @@ export function rmTransition(
     }
 }
 
+export function stringToSymbols(raw: string) {
+    return new Set(
+          raw
+            .split(",")
+            .map((symbol) => symbol.trim())
+            .filter(Boolean),
+        )
+}
+
 export function upTransitionSymbols(
     automaton : Automaton,
     sourceId: StateId,
