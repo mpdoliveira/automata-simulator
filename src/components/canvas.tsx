@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 
-import type { Automaton, StateId, Position, Direction } from "../types.tsx";
+import type { Automaton, StateId, Direction } from "../types.tsx";
 
 // Components
 import State from "./State.tsx";
@@ -53,22 +53,23 @@ export default function Canvas({
     sourceIdRef.current = sourceId;
   }
 
-  function handleTransitionEnd(targetId: StateId) {
-    onAddTransition(sourceIdRef.current, targetId);
-  }
+  function handleTransitionEnd(targetId: StateId, direction: Direction) {
+    if (sourceIdRef.current === targetId) {
+      const pos = directedPosition(automaton, sourceIdRef.current, direction);
+      if (!pos) return;
 
-  function handleQuickAdd(sourceId: StateId, direction: Direction) {
-    const pos = directedPosition(automaton, sourceId, direction);
-    if (!pos) return;
-
-    onQuickAdd(sourceId, pos);
+      onQuickAdd(sourceIdRef.current, pos);
+    }
+    else {
+      onAddTransition(sourceIdRef.current, targetId);
+    }      
   }
 
   const [isEditing, setIsEditing] = useState(false);
-  function handleEditingStart(sourceId: StateId, targetId?: StateId) {
+  function handleEditingStart(sourceId: StateId, targetId: StateId) {
     setIsEditing(true);
     sourceIdRef.current = sourceId;
-    targetId ? targetIdRef.current = targetId : null;
+    targetIdRef.current = targetId;
   }
 
   function handleEditingEnd(symbols: string) {
@@ -120,7 +121,6 @@ export default function Canvas({
               onMoveState={onMoveState}
               onTransitionStart={handleTransitionStart}
               onTransitionEnd={handleTransitionEnd}
-              onQuickAdd={handleQuickAdd}
               onMakeFinal={onMakeFinal}
             />
           );

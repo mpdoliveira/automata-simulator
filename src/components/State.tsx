@@ -13,7 +13,6 @@ type Props = {
   onMoveState: Function;
   onTransitionStart: Function;
   onTransitionEnd: Function;
-  onQuickAdd: Function;
   onMakeFinal: Function;
   size?: number;
 };
@@ -26,7 +25,6 @@ export default function State({
   onMoveState,
   onTransitionStart,
   onTransitionEnd,
-  onQuickAdd,
   onMakeFinal,
   isSelected = false,
   isFinal = false,
@@ -75,19 +73,12 @@ export default function State({
     setHovered(false);
   }
 
-  const transitionAnchorRef = useRef("");
   function handleTransitionStart(direction: Direction) {
-    transitionAnchorRef.current = direction;
     onTransitionStart(id);
   }
 
   function handleTransitionEnd(direction: Direction) {
-    console.log("state ending");
-    if (transitionAnchorRef.current === direction) {
-      onQuickAdd(id, direction);
-    } else {
-      onTransitionEnd(id);
-    }
+    onTransitionEnd(id, direction);
   }
 
   return (
