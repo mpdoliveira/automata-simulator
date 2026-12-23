@@ -42,7 +42,10 @@ export function initAutomaton (
 // State handling
 
 export function makeFinal(automaton: Automaton, stateId: StateId) : Automaton {
+    if (!automaton.states.has(stateId)) return automaton;
+
     const newFinalStates = new Set(automaton.finalStates);
+    
     if (newFinalStates.has(stateId)) {
         newFinalStates.delete(stateId)
     }
@@ -57,6 +60,8 @@ export function makeFinal(automaton: Automaton, stateId: StateId) : Automaton {
 }
 
 export function makeInitial(automaton: Automaton, stateId: StateId) : Automaton {
+    if (!automaton.states.has(stateId)) return automaton;
+
     const newInitialStates = new Set(automaton.initialStates);
 
     if (newInitialStates.has(stateId)) {
@@ -384,11 +389,28 @@ export function addPositions(pos1 : Position, pos2 : Position): Position {
     }
 }
 
-export function nextPosition(automaton : Automaton, sourceId : StateId, direction : Direction): Position | undefined {
+export function scalarPositions(scalar: number, pos : Position): Position {
+    return {
+        x: scalar * pos.x,
+        y: scalar * pos.y
+    }
+}
+
+export function directedPosition(
+    automaton : Automaton,
+    sourceId : StateId,
+    direction : Direction,
+    scalar?: number
+): Position | undefined {
     const sourcePosition = getPosition(automaton, sourceId);
     if (!sourcePosition) return undefined;
 
-    return addPositions(sourcePosition, DIRECTION_OFFSETS[direction]);
+    if (!scalar) scalar = 150;
+
+    return addPositions(
+        sourcePosition,
+        scalarPositions(scalar, DIRECTION_OFFSETS[direction])
+    );
 }
 
 export function getLastState(automaton : Automaton): StateId {

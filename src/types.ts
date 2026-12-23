@@ -45,15 +45,28 @@ export type RunResult = {
     error?: string;
 }
 
-export type Direction = "n" | "ne" | "e" | "se" | "s" | "sw" | "w" | "nw"
+export type Direction = "n" | "ne" | "e" | "se" | "s" | "sw" | "w" | "nw";
+
+export const DIRECTIONS = [
+  "n",
+  "ne",
+  "e",
+  "se",
+  "s",
+  "sw",
+  "w",
+  "nw",
+] as const satisfies readonly Direction[];
+
+const diag = 0.70710678118;
 
 export const DIRECTION_OFFSETS: Record<Direction, Position> = {
-    n: {x: 0, y: -150},
-    ne: {x: 150, y:-150},
-    e: {x: 150, y: 0},
-    se: {x: 150, y: 150},
-    s: {x: 0, y: 150},
-    sw: {x: -150, y: 150},
-    w: {x: -150, y: 0},
-    nw: {x: -150, y: -150},
+    n: {x: 0, y: -1},
+    ne: {x: diag, y:-diag},
+    e: {x: 1, y: 0},
+    se: {x: diag, y: diag},
+    s: {x: 0, y: 1},
+    sw: {x: -diag, y: diag},
+    w: {x: -1, y: 0},
+    nw: {x: -diag, y: -diag},
 }

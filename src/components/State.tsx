@@ -1,6 +1,7 @@
-import type { Position, StateId } from "../types";
+import type { Direction, Position, StateId } from "../types";
 import { useRef, useState } from "react";
 import Transition from "./Transition";
+import TransitionHandles from "./TransitionHandles";
 
 type Props = {
   label?: string;
@@ -75,18 +76,16 @@ export default function State({
   }
 
   const transitionAnchorRef = useRef("");
-  function handleTransitionStart(anchorId: string) {
-    transitionAnchorRef.current = anchorId;
+  function handleTransitionStart(direction: Direction) {
+    transitionAnchorRef.current = direction;
     onTransitionStart(id);
   }
 
-  function handleTransitionEnd(anchorId: string) {
-    if (transitionAnchorRef.current === anchorId) {
-      console.log("quick")
-      onQuickAdd(id, anchorId);
-    }
-    else {
-      console.log("trans")
+  function handleTransitionEnd(direction: Direction) {
+    console.log("state ending");
+    if (transitionAnchorRef.current === direction) {
+      onQuickAdd(id, direction);
+    } else {
       onTransitionEnd(id);
     }
   }
@@ -129,33 +128,11 @@ export default function State({
       </text>
       {isHovered && !moveRef.current && (
         <>
-          <circle
-            r="4"
-            cx={position.x}
-            cy={position.y - outerSize}
-            onPointerDown={() => handleTransitionStart("n")}
-            onPointerUp={() => handleTransitionEnd("n")}
-          />
-          <circle
-            r="4"
-            cx={position.x + outerSize}
-            cy={position.y}
-            onPointerDown={() => handleTransitionStart("e")}
-            onPointerUp={() => handleTransitionEnd("e")}
-          />
-          <circle
-            r="4"
-            cx={position.x}
-            cy={position.y + outerSize}
-            onPointerDown={() => handleTransitionStart("s")}
-            onPointerUp={() => handleTransitionEnd("s")}
-          />
-          <circle
-            r="4"
-            cx={position.x - outerSize}
-            cy={position.y}
-            onPointerDown={() => handleTransitionStart("w")}
-            onPointerUp={() => handleTransitionEnd("w")}
+          <TransitionHandles
+            centerPosition={position}
+            radius={size}
+            onPointerDown={handleTransitionStart}
+            onPointerUp={handleTransitionEnd}
           />
         </>
       )}

@@ -28,7 +28,7 @@ export default function App() {
   // Canvas manipulation
 
   const [selectedStates, setSelectedStates] = useState(new Set<StateId>());
-  
+
   const [selectedTransitions, setSelectedTransitions] = useState(
     new Set<Transition>(),
   );
@@ -45,19 +45,27 @@ export default function App() {
   }
 
   function handleDelete() {
-    for (const id of selectedStates) {
-      setAutomaton(rmState(automaton, id));
-    }
-    for (const transition of selectedTransitions) {
-      setAutomaton(
-        rmTransition(
-          automaton,
+    setAutomaton((previous) => {
+      let next = previous;
+      for (const id of selectedStates) {
+        next = rmState(next, id);
+      }
+
+      for (const transition of selectedTransitions) {
+        const withoutTransition = rmTransition(
+          next,
           transition.source,
           transition.symbol,
           transition.target,
-        ),
-      );
-    }
+        );
+        if (withoutTransition) {
+          next = withoutTransition;
+        }
+      }
+
+      return next;
+    });
+
     setSelectedStates(new Set<StateId>());
     setSelectedTransitions(new Set<Transition>());
   }
@@ -83,15 +91,27 @@ export default function App() {
   // Transition manipulation
 
   function handleAddTransition(sourceId: StateId, targetId: StateId) {
-    setAutomaton(addTransition(automaton, sourceId, "", targetId));
+    const withTransition = addTransition(automaton, sourceId, "", targetId);
+    if (!withTransition) return;
+    setAutomaton(withTransition);
   }
 
   function handleQuickAdd(sourceId: StateId, newPosition: Position) {
     {
-      setAutomaton(addState(automaton, newPosition));
-      setAutomaton((previous) =>
-        addTransition(previous, sourceId, "", getLastState(previous)),
-      );
+      setAutomaton((previous) => {
+        const withNewState = addState(previous, newPosition);
+        const newStateId = getLastState(withNewState);
+
+        const withTransition = addTransition(
+          withNewState,
+          sourceId,
+          "",
+          newStateId,
+        );
+        if (!withTransition) return previous;
+
+        return withTransition;
+      });
     }
   }
 
